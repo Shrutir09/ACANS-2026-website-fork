@@ -602,14 +602,24 @@ textarea.form-control {
   padding: 0.5rem 0;
   font-size: 0.85rem;
   color: #92400e;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
-.announcement-content { min-width: 0; }
-.announcement-viewport {
-  flex: 1;
+.announcement-content {
   min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+.announcement-viewport {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
+  contain: paint;
 }
 .announcement-viewport:focus-visible {
   outline: 2px solid #0f294a;
@@ -618,12 +628,15 @@ textarea.form-control {
 .announcement-track {
   display: flex;
   width: max-content;
+  max-width: none;
+  will-change: transform;
   animation: announcement-scroll 38s linear infinite;
 }
 .announcement-group {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
+  white-space: nowrap;
 }
 .announcement-separator { margin: 0 0.6rem; color: #92400e; }
 .announcement-bar:hover .announcement-track,
@@ -648,6 +661,20 @@ textarea.form-control {
   border-radius: 2px;
   text-transform: uppercase;
   margin-right: 0.5rem;
+  flex: 0 0 auto;
+}
+
+.footer-developer-credit {
+  margin-top: 0.35rem;
+  padding: 0.3rem 0;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.footer-credit-name {
+  color: #fcd34d;
+  font-weight: 700;
 }
 
 /* Grid utilities */

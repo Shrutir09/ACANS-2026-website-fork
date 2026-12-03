@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
-import { Abstract, EventSettings, Registration } from '../../types';
+import { Abstract, Registration } from '../../types';
 import { officialThemes, officialThemeTitle } from '../../lib/officialThemes';
 import TemplateDownloadCard from '../../components/TemplateDownloadCard';
 import WordCounter from '../../components/WordCounter';
@@ -30,7 +30,7 @@ function AbstractSubmissionContent() {
   const [paymentStepComplete, setPaymentStepComplete] = useState(false);
   const [showOfficialPayment, setShowOfficialPayment] = useState(false);
 
-  const [settings, setSettings] = useState<EventSettings | null>(null);
+  
   const requestedTheme = officialThemeTitle(searchParams.get('theme'));
   const editModeRequested = searchParams.get('mode') === 'edit';
   const initialTheme = officialThemes.some(theme => theme.title === requestedTheme)
@@ -125,15 +125,11 @@ function AbstractSubmissionContent() {
     return () => { active = false; };
   }, [authLoading, user, initialTheme]);
 
-  // Load event settings for the configured abstract word limit.
-  useEffect(() => {
-    api.getPublicSettings().then(res => {
-      setSettings(res.settings);
-    }).catch(err => console.error('Error fetching settings:', err));
-  }, []);
+  
 
   // Count words helper
-  const wordLimit = Math.min(settings?.abstractWordLimit || 250, 250);
+ const minWordLimit = 300;
+const wordLimit = 350;
   const wordCount = formData.abstractText.trim()
     ? formData.abstractText.trim().split(/\s+/).filter(Boolean).length
     : 0;
@@ -194,10 +190,15 @@ function AbstractSubmissionContent() {
       return;
     }
 
-    if (wordCount > wordLimit) {
-      setError(`Abstract summary text exceeds the limit of ${wordLimit} words (currently ${wordCount} words). Please condense your text and refer to the official template for formatting guidance.`);
-      return;
-    }
+  if (wordCount < minWordLimit) {
+  setError(`Abstract must contain at least ${minWordLimit} words. Currently, it has ${wordCount} words.`);
+  return;
+}
+
+if (wordCount > wordLimit) {
+  setError(`Abstract must not exceed ${wordLimit} words. Currently, it has ${wordCount} words.`);
+  return;
+}
 
     setLoading(true);
 
@@ -377,13 +378,19 @@ function AbstractSubmissionContent() {
               <div className="form-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <label className="form-label" htmlFor="abstractText">Abstract Summary Text *</label>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--slate-500)' }}>Max {wordLimit} words</span>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--slate-500)' }}>
+  {minWordLimit}–{wordLimit} words required
+</span>
                 </div>
                 <textarea id="abstractText" name="abstractText" required rows={6} value={formData.abstractText} onChange={handleInputChange} placeholder="Paste or write the structured summary of your research (Introduction, Methods, Results, Conclusions)..." className="form-control" />
-                <WordCounter currentCount={wordCount} maxLimit={wordLimit} />
+                <WordCounter
+  currentCount={wordCount}
+  minLimit={minWordLimit}
+  maxLimit={wordLimit}
+/>
               </div>
 
-              <button type="submit" disabled={loading || success || !user || wordCount > wordLimit || !registration} className="btn btn-teal btn-lg" style={{ width: '100%', marginTop: '1rem' }} id="submit-abstract-btn">
+              <button type="submit" disabled={loading || success || !user || wordCount < minWordLimit || wordCount > wordLimit || !registration} className="btn btn-teal btn-lg" style={{ width: '100%', marginTop: '1rem' }} id="submit-abstract-btn">
                 {loading ? (existingAbstract ? 'Updating Abstract...' : 'Submitting Abstract...') : existingAbstract ? 'Update Abstract' : 'Submit Abstract'}
               </button>
             </form>

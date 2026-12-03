@@ -145,11 +145,11 @@ export default function InformationPage() {
                   <tbody>
                     <tr>
                       <td><strong>Page Length</strong></td>
-                      <td>Maximum <strong>one (1) page</strong> and <strong>250 words</strong>, including figures, tables, and references.</td>
+                      <td>Maximum <strong>one (1) page</strong> and <strong>300–350 words</strong>, including figures, tables, and references.</td>
                     </tr>
                     <tr>
                       <td><strong>Word Limit (Form Summary)</strong></td>
-                      <td>Live word limit enforced at <strong>{Math.min(settings?.abstractWordLimit || 250, 250)} words</strong> for the structured text summary.</td>
+                      <td>Live word limit enforced at <strong>300–350 words</strong> for the structured text summary.</td>
                     </tr>
                     <tr>
                       <td><strong>Paper Title</strong></td>

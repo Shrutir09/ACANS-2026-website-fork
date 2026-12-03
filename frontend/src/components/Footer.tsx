@@ -186,6 +186,9 @@ export default function Footer() {
             Designed for Academic Seminar Management
           </div>
         </div>
+        <div className="footer-developer-credit" aria-label="Website development credit">
+          <span>Developed by <strong className="footer-credit-name">WIT Code Club</strong></span>
+        </div>
       </div>
     </footer>
   );
