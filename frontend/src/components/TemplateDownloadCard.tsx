@@ -74,7 +74,7 @@ export default function TemplateDownloadCard({ compact = false }: TemplateDownlo
           </h3>
 
           <p style={{ fontSize: '0.875rem', color: '#475569', marginBottom: '0.9rem', lineHeight: '1.5' }}>
-            Use the official document to prepare your paper presentation. The abstract summary limit is <strong>250 words</strong>.
+            Use the official document to prepare your paper presentation. The abstract summary limit is <strong>300-350 words</strong>.
           </p>
 
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>

@@ -741,13 +741,13 @@ export default function AdminDashboardPage() {
                     <label className="form-label">Abstract Word Limit</label>
                     <input
                       type="number"
-                      min={1}
-                      max={250}
+                      min={300}
+                      max={350}
                       value={settings.abstractWordLimit}
                       onChange={(e) => setSettings({ ...settings, abstractWordLimit: Number(e.target.value) })}
                       className="form-control"
                     />
-                    <div className="form-hint">Live limit enforced on both frontend counter and backend validator.</div>
+                    <div className="form-hint">Abstract summary must contain 300–350 words. This range is enforced on the submission form.</div>
                   </div>
                 </div>
 

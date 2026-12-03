@@ -253,7 +253,7 @@ export default function HomePage() {
                     ● Official Template Available
                   </div>
                   <div style={{ marginTop: '0.2rem' }}>
-                    Abstract submission closes 3 December 2026. Submit a one-page abstract of no more than 250 words. Registration remains open after the abstract deadline, subject to arrangements; late abstracts will not be considered for publication.
+                    Abstract submission closes 3 December 2026. Submit a one-page abstract of 300–350 words. Registration remains open after the abstract deadline, subject to arrangements; late abstracts will not be considered for publication.
                   </div>
                   <a
                     href="/downloads/Paper-presentation-templete.docx"
@@ -382,7 +382,9 @@ export default function HomePage() {
             {speakers.map((speaker) => (
               <article key={speaker.name} className="card speaker-card">
                 <ProfilePortrait src={speaker.image} name={speaker.name} shape="circle" objectPosition={speaker.objectPosition} />
-                {'category' in speaker && <p className="speaker-card-label">{speaker.category}</p>}
+                {'category' in speaker && speaker.name !== 'Dr. Aruna Kaushik' && (
+                  <p className="speaker-card-label">{speaker.category}</p>
+                )}
                 <h3>{speaker.name}</h3>
                 <p className="speaker-card-role">{speaker.role}</p>
                 <p className="speaker-card-affiliation">{speaker.affiliation}</p>
@@ -515,7 +517,7 @@ export default function HomePage() {
                   </tr>
                   <tr>
                     <td><strong>Abstract Submission</strong></td>
-                    <td>Deadline: 3 December 2026 (250-word summary + official paper template PDF)</td>
+                    <td>Deadline: 3 December 2026 (300–350-word summary + official paper template PDF)</td>
                     <td><span className="badge badge-accepted">Active</span></td>
                   </tr>
                   <tr>
