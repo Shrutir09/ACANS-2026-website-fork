@@ -6,12 +6,19 @@ const rootDir = __dirname;
 const backendDir = path.join(rootDir, 'backend');
 const frontendDir = path.join(rootDir, 'frontend');
 
-// Ensure backend .env exists, copy .env.example if missing
+// Ensure backend .env exists: check ~/.env (persistent on host), then local, then .env.example
 const backendEnv = path.join(backendDir, '.env');
 const backendEnvExample = path.join(backendDir, '.env.example');
-if (!fs.existsSync(backendEnv) && fs.existsSync(backendEnvExample)) {
-  fs.copyFileSync(backendEnvExample, backendEnv);
-  console.log('[Runner] Provisioned backend/.env from .env.example');
+const homeEnv = process.env.HOME ? path.join(process.env.HOME, '.env') : null;
+
+if (!fs.existsSync(backendEnv)) {
+  if (homeEnv && fs.existsSync(homeEnv)) {
+    fs.copyFileSync(homeEnv, backendEnv);
+    console.log('[Runner] Restored backend/.env from ~/.env');
+  } else if (fs.existsSync(backendEnvExample)) {
+    fs.copyFileSync(backendEnvExample, backendEnv);
+    console.log('[Runner] Provisioned backend/.env from .env.example');
+  }
 }
 
 console.log('[Runner] Starting ACANS 2026 Application services...');
@@ -40,6 +47,7 @@ const frontendProcess = spawn(process.execPath, [nextBin, 'start', '-H', '0.0.0.
   env: {
     ...process.env,
     PORT: frontendPort,
+    BACKEND_URL: process.env.BACKEND_URL || 'http://localhost:5001',
   },
   stdio: 'inherit',
 });
