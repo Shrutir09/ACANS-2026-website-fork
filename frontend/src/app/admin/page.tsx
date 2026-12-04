@@ -32,6 +32,20 @@ export default function AdminDashboardPage() {
   const [abstracts, setAbstracts] = useState<Abstract[]>([]);
   const [absSearch, setAbsSearch] = useState('');
   const [absStatusFilter, setAbsStatusFilter] = useState('');
+    // Pagination state
+  const PAGE_LIMIT = 20;
+
+  const [regPage, setRegPage] = useState(1);
+  const [regTotalPages, setRegTotalPages] = useState(1);
+  const [regTotal, setRegTotal] = useState(0);
+
+  const [payPage, setPayPage] = useState(1);
+  const [payTotalPages, setPayTotalPages] = useState(1);
+  const [payTotal, setPayTotal] = useState(0);
+
+  const [absPage, setAbsPage] = useState(1);
+  const [absTotalPages, setAbsTotalPages] = useState(1);
+  const [absTotal, setAbsTotal] = useState(0);
   const [viewingAbstract, setViewingAbstract] = useState<Abstract | null>(null);
 
   // Settings state
@@ -93,25 +107,59 @@ export default function AdminDashboardPage() {
     }
   }, [isAdmin, loadData]);
 
-  // Load section-specific data
+  // Load section-specific data with pagination
   useEffect(() => {
     if (!isAdmin) return;
 
     if (activeTab === 'registrations') {
-      api.getAdminRegistrations({ search: regSearch, status: regStatusFilter })
-        .then(res => setRegistrations(res.registrations))
-        .catch(err => console.error(err));
-    } else if (activeTab === 'payments') {
-      api.getAdminPayments({ search: paySearch, status: payStatusFilter })
-        .then(res => setPayments(res.payments))
-        .catch(err => console.error(err));
-    } else if (activeTab === 'abstracts') {
-      api.getAdminAbstracts({ search: absSearch, status: absStatusFilter })
-        .then(res => setAbstracts(res.abstracts))
-        .catch(err => console.error(err));
-    }
-  }, [activeTab, regSearch, regStatusFilter, paySearch, payStatusFilter, absSearch, absStatusFilter, isAdmin]);
+      api.getAdminRegistrations({
+        page: regPage,
+        limit: PAGE_LIMIT,
+        search: regSearch,
+        status: regStatusFilter,
+      })
+        .then(res => {
+          setRegistrations(res.registrations);
+          setRegTotal(res.pagination.total);
+          setRegTotalPages(Math.max(1, res.pagination.pages));
+        })
+        .catch(err => console.error('Error loading registrations:', err));
 
+    } else if (activeTab === 'payments') {
+      api.getAdminPayments({
+        page: payPage,
+        limit: PAGE_LIMIT,
+        search: paySearch,
+        status: payStatusFilter,
+      })
+        .then(res => {
+          setPayments(res.payments);
+          setPayTotal(res.pagination.total);
+          setPayTotalPages(Math.max(1, res.pagination.pages));
+        })
+        .catch(err => console.error('Error loading payments:', err));
+
+    } else if (activeTab === 'abstracts') {
+      api.getAdminAbstracts({
+        page: absPage,
+        limit: PAGE_LIMIT,
+        search: absSearch,
+        status: absStatusFilter,
+      })
+        .then(res => {
+          setAbstracts(res.abstracts);
+          setAbsTotal(res.pagination.total);
+          setAbsTotalPages(Math.max(1, res.pagination.pages));
+        })
+        .catch(err => console.error('Error loading abstracts:', err));
+    }
+  }, [
+    activeTab,
+    regPage, regSearch, regStatusFilter,
+    payPage, paySearch, payStatusFilter,
+    absPage, absSearch, absStatusFilter,
+    isAdmin,
+  ]);
   // Actions
   const handleVerifyPayment = async (id: string) => {
     if (processingPaymentId) return;
@@ -121,8 +169,15 @@ export default function AdminDashboardPage() {
       if (!res.success) throw new Error(res.message || 'Payment verification was not confirmed.');
       setSuccessNotice('Payment verified successfully.');
       loadData();
-      const pRes = await api.getAdminPayments({ search: paySearch, status: payStatusFilter });
-      setPayments(pRes.payments);
+      const pRes = await api.getAdminPayments({
+  page: payPage,
+  limit: PAGE_LIMIT,
+  search: paySearch,
+  status: payStatusFilter,
+});
+setPayments(pRes.payments);
+setPayTotal(pRes.pagination.total);
+setPayTotalPages(Math.max(1, pRes.pagination.pages));
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Error verifying payment');
     } finally {
@@ -140,8 +195,15 @@ export default function AdminDashboardPage() {
       setReviewingItem(null);
       setActionReason('');
       loadData();
-      const pRes = await api.getAdminPayments({ search: paySearch, status: payStatusFilter });
-      setPayments(pRes.payments);
+      const pRes = await api.getAdminPayments({
+  page: payPage,
+  limit: PAGE_LIMIT,
+  search: paySearch,
+  status: payStatusFilter,
+});
+setPayments(pRes.payments);
+setPayTotal(pRes.pagination.total);
+setPayTotalPages(Math.max(1, pRes.pagination.pages));
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Error rejecting payment');
     } finally {
@@ -163,8 +225,15 @@ export default function AdminDashboardPage() {
       setReviewingItem(null);
       setActionReason('');
       loadData();
-      const aRes = await api.getAdminAbstracts({ search: absSearch, status: absStatusFilter });
-      setAbstracts(aRes.abstracts);
+      const aRes = await api.getAdminAbstracts({
+  page: absPage,
+  limit: PAGE_LIMIT,
+  search: absSearch,
+  status: absStatusFilter,
+});
+setAbstracts(aRes.abstracts);
+setAbsTotal(aRes.pagination.total);
+setAbsTotalPages(Math.max(1, aRes.pagination.pages));
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Error reviewing abstract');
     } finally {
@@ -401,13 +470,17 @@ export default function AdminDashboardPage() {
                   type="text"
                   placeholder="Search name, email, ref..."
                   value={regSearch}
-                  onChange={(e) => setRegSearch(e.target.value)}
+                  onChange={(e) =>{ setRegSearch(e.target.value);
+                    setRegPage(1);
+                  }}
                   className="form-control admin-filter-control"
                   style={{ width: '220px', padding: '0.45rem 0.75rem', fontSize: '0.85rem' }}
                 />
                 <select
                   value={regStatusFilter}
-                  onChange={(e) => setRegStatusFilter(e.target.value)}
+                  onChange={(e) => {setRegStatusFilter(e.target.value);
+                    setRegPage(1);
+                  }}
                   className="form-control admin-filter-status"
                   style={{ width: '150px', padding: '0.45rem 0.75rem', fontSize: '0.85rem' }}
                 >
@@ -462,6 +535,37 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+                        <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              marginTop: '1rem',
+            }}>
+              <span style={{ color: 'var(--slate-500)', fontSize: '0.875rem' }}>
+                Showing {regTotal === 0 ? 0 : (regPage - 1) * PAGE_LIMIT + 1}
+                {' - '}
+                {Math.min(regPage * PAGE_LIMIT, regTotal)} of {regTotal} registrations
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <button
+                  className="btn btn-sm btn-outline-teal"
+                  disabled={regPage <= 1}
+                  onClick={() => setRegPage(p => p - 1)}
+                >
+                  Previous
+                </button>
+                <span>Page {regPage} of {regTotalPages}</span>
+                <button
+                  className="btn btn-sm btn-outline-teal"
+                  disabled={regPage >= regTotalPages}
+                  onClick={() => setRegPage(p => p + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -477,13 +581,17 @@ export default function AdminDashboardPage() {
                   type="text"
                   placeholder="Search ref, UPI ID, UTR..."
                   value={paySearch}
-                  onChange={(e) => setPaySearch(e.target.value)}
+                  onChange={(e) => {setPaySearch(e.target.value);
+                    setPayPage(1);
+                  }}
                   className="form-control admin-filter-control"
                   style={{ width: '220px', padding: '0.45rem 0.75rem', fontSize: '0.85rem' }}
                 />
                 <select
                   value={payStatusFilter}
-                  onChange={(e) => setPayStatusFilter(e.target.value)}
+                  onChange={(e) => {setPayStatusFilter(e.target.value);
+                    setPayPage(1);
+                  }}
                   className="form-control admin-filter-status"
                   style={{ width: '150px', padding: '0.45rem 0.75rem', fontSize: '0.85rem' }}
                 >
@@ -569,6 +677,37 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+                        <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              marginTop: '1rem',
+            }}>
+              <span style={{ color: 'var(--slate-500)', fontSize: '0.875rem' }}>
+                Showing {payTotal === 0 ? 0 : (payPage - 1) * PAGE_LIMIT + 1}
+                {' - '}
+                {Math.min(payPage * PAGE_LIMIT, payTotal)} of {payTotal} payments
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <button
+                  className="btn btn-sm btn-outline-teal"
+                  disabled={payPage <= 1}
+                  onClick={() => setPayPage(p => p - 1)}
+                >
+                  Previous
+                </button>
+                <span>Page {payPage} of {payTotalPages}</span>
+                <button
+                  className="btn btn-sm btn-outline-teal"
+                  disabled={payPage >= payTotalPages}
+                  onClick={() => setPayPage(p => p + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -584,13 +723,17 @@ export default function AdminDashboardPage() {
                   type="text"
                   placeholder="Search title, author, ref..."
                   value={absSearch}
-                  onChange={(e) => setAbsSearch(e.target.value)}
+                  onChange={(e) => {setAbsSearch(e.target.value);
+                    setAbsPage(1);
+                  }}
                   className="form-control admin-filter-control"
                   style={{ width: '220px', padding: '0.45rem 0.75rem', fontSize: '0.85rem' }}
                 />
                 <select
                   value={absStatusFilter}
-                  onChange={(e) => setAbsStatusFilter(e.target.value)}
+                  onChange={(e) => {setAbsStatusFilter(e.target.value);
+                    setAbsPage(1);
+                  }}
                   className="form-control admin-filter-status"
                   style={{ width: '150px', padding: '0.45rem 0.75rem', fontSize: '0.85rem' }}
                 >
@@ -660,6 +803,37 @@ export default function AdminDashboardPage() {
                   )}
                 </tbody>
               </table>
+            </div>
+                        <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              marginTop: '1rem',
+            }}>
+              <span style={{ color: 'var(--slate-500)', fontSize: '0.875rem' }}>
+                Showing {absTotal === 0 ? 0 : (absPage - 1) * PAGE_LIMIT + 1}
+                {' - '}
+                {Math.min(absPage * PAGE_LIMIT, absTotal)} of {absTotal} abstracts
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <button
+                  className="btn btn-sm btn-outline-teal"
+                  disabled={absPage <= 1}
+                  onClick={() => setAbsPage(p => p - 1)}
+                >
+                  Previous
+                </button>
+                <span>Page {absPage} of {absTotalPages}</span>
+                <button
+                  className="btn btn-sm btn-outline-teal"
+                  disabled={absPage >= absTotalPages}
+                  onClick={() => setAbsPage(p => p + 1)}
+                >
+                  Next
+                </button>
+              </div>
             </div>
           </div>
         )}
