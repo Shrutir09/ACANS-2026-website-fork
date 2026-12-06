@@ -42,6 +42,7 @@ function ProfilePortrait({
 export default function HomePage() {
   const { user } = useAuth();
   const themes = officialThemes;
+  const detailedScheduleUrl = 'https://docs.google.com/spreadsheets/d/1wdRsYpHF4sMG6EZw90FD62mbIIMPaYQl/edit?usp=sharing&ouid=105089125377780797432&rtpof=true&sd=true';
 
   const homepageLeaders = [
     {
@@ -248,12 +249,29 @@ export default function HomePage() {
               </h3>
 
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.85rem' }}>
+                <li style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem', borderLeft: '3px solid #b45309', paddingLeft: '0.65rem' }}>
+                  <div style={{ fontWeight: 700, color: '#0f294a', fontSize: '0.75rem', textTransform: 'uppercase' }}>
+                    ● Technical Sessions Detailed Schedule Available
+                  </div>
+                  <div style={{ marginTop: '0.2rem' }}>
+                    The detailed schedule of technical sessions, presentations and programme timings is now available. Click below to view the complete schedule.
+                  </div>
+                  <a
+                    href={detailedScheduleUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary btn-sm"
+                    style={{ display: 'inline-flex', marginTop: '0.5rem' }}
+                  >
+                    View Detailed Schedule
+                  </a>
+                </li>
                 <li style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: '0.6rem' }}>
                   <div style={{ fontWeight: 700, color: '#dc2626', fontSize: '0.75rem', textTransform: 'uppercase' }}>
                     ● Official Template Available
                   </div>
                   <div style={{ marginTop: '0.2rem' }}>
-                    Abstract submission closes 3 December 2026. Submit a one-page abstract of 300–350 words. Registration remains open after the abstract deadline, subject to arrangements; late abstracts will not be considered for publication.
+                    Abstract submission closes 3 December 2026. Submit a one-page abstract of up to 250 words. Registration remains open after the abstract deadline, subject to arrangements; late abstracts will not be considered for publication.
                   </div>
                   <a
                     href="/downloads/Paper-presentation-templete.docx"
@@ -412,6 +430,25 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+          <div className="card" style={{ maxWidth: '900px', margin: '1.5rem auto 0', padding: '1.25rem 1.5rem', borderLeft: '4px solid #b45309', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <div>
+              <h3 style={{ fontSize: '1.1rem', color: '#0f294a', marginBottom: '0.35rem', fontWeight: 700 }}>
+                Technical Sessions – Detailed Schedule
+              </h3>
+              <p style={{ fontSize: '0.9rem', color: '#475569', margin: 0, lineHeight: 1.6 }}>
+                Explore the detailed schedule of technical sessions, presentations and programme timings.
+              </p>
+            </div>
+            <a
+              href={detailedScheduleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+              style={{ flexShrink: 0 }}
+            >
+              View Detailed Schedule
+            </a>
+          </div>
         </div>
       </section>
 
@@ -517,7 +554,7 @@ export default function HomePage() {
                   </tr>
                   <tr>
                     <td><strong>Abstract Submission</strong></td>
-                    <td>Deadline: 3 December 2026 (300–350-word summary + official paper template PDF)</td>
+                    <td>Deadline: 3 December 2026 (maximum 250-word summary + official paper template PDF)</td>
                     <td><span className="badge badge-accepted">Active</span></td>
                   </tr>
                   <tr>

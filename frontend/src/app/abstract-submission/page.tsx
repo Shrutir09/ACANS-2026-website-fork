@@ -128,8 +128,7 @@ function AbstractSubmissionContent() {
   
 
   // Count words helper
- const minWordLimit = 300;
-const wordLimit = 350;
+  const wordLimit = 250;
   const wordCount = formData.abstractText.trim()
     ? formData.abstractText.trim().split(/\s+/).filter(Boolean).length
     : 0;
@@ -189,11 +188,6 @@ const wordLimit = 350;
       setPaymentError('Complete the payment-details step before submitting your abstract.');
       return;
     }
-
-  if (wordCount < minWordLimit) {
-  setError(`Abstract must contain at least ${minWordLimit} words. Currently, it has ${wordCount} words.`);
-  return;
-}
 
 if (wordCount > wordLimit) {
   setError(`Abstract must not exceed ${wordLimit} words. Currently, it has ${wordCount} words.`);
@@ -379,18 +373,17 @@ if (wordCount > wordLimit) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <label className="form-label" htmlFor="abstractText">Abstract Summary Text *</label>
                   <span style={{ fontSize: '0.8rem', color: 'var(--slate-500)' }}>
-  {minWordLimit}–{wordLimit} words required
+Maximum {wordLimit} words
 </span>
                 </div>
                 <textarea id="abstractText" name="abstractText" required rows={6} value={formData.abstractText} onChange={handleInputChange} placeholder="Paste or write the structured summary of your research (Introduction, Methods, Results, Conclusions)..." className="form-control" />
                 <WordCounter
   currentCount={wordCount}
-  minLimit={minWordLimit}
   maxLimit={wordLimit}
 />
               </div>
 
-              <button type="submit" disabled={loading || success || !user || wordCount < minWordLimit || wordCount > wordLimit || !registration} className="btn btn-teal btn-lg" style={{ width: '100%', marginTop: '1rem' }} id="submit-abstract-btn">
+              <button type="submit" disabled={loading || success || !user || wordCount > wordLimit || !registration} className="btn btn-teal btn-lg" style={{ width: '100%', marginTop: '1rem' }} id="submit-abstract-btn">
                 {loading ? (existingAbstract ? 'Updating Abstract...' : 'Submitting Abstract...') : existingAbstract ? 'Update Abstract' : 'Submit Abstract'}
               </button>
             </form>

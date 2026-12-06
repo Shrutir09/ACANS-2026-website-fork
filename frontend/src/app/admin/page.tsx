@@ -915,13 +915,13 @@ setAbsTotalPages(Math.max(1, aRes.pagination.pages));
                     <label className="form-label">Abstract Word Limit</label>
                     <input
                       type="number"
-                      min={300}
-                      max={350}
+                      min={1}
+                      max={250}
                       value={settings.abstractWordLimit}
                       onChange={(e) => setSettings({ ...settings, abstractWordLimit: Number(e.target.value) })}
                       className="form-control"
                     />
-                    <div className="form-hint">Abstract summary must contain 300–350 words. This range is enforced on the submission form.</div>
+                    <div className="form-hint">Abstract submissions are limited to a maximum of 250 words.</div>
                   </div>
                 </div>
 
